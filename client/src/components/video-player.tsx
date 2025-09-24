@@ -126,6 +126,8 @@ export default function VideoPlayer({ movieId, onClose }: VideoPlayerProps) {
           className="w-full h-full"
           src={movie.videoUrl}
           poster={movie.backdropUrl}
+          crossOrigin="anonymous"
+          preload="metadata"
           onClick={togglePlay}
           data-testid="video-element"
         />
