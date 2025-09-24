@@ -1,17 +1,34 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Search, Bell, Film, ChevronDown, Menu, X } from "lucide-react";
+import { Search, Bell, Film, ChevronDown, Menu, X, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const { user, signOut, isLoading } = useAuth();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     // TODO: Implement search functionality
     console.log("Searching for:", searchQuery);
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch (error) {
+      console.error("Sign out error:", error);
+    }
   };
 
   return (
@@ -22,7 +39,7 @@ export default function Header() {
           <div className="flex items-center space-x-8">
             <Link href="/" className="flex items-center space-x-2">
               <Film className="text-primary text-2xl" />
-              <h1 className="text-2xl font-bold text-foreground">CineStream</h1>
+              <h1 className="text-2xl font-bold text-foreground">Northflix</h1>
             </Link>
             
             <nav className="hidden md:flex space-x-6">
@@ -66,17 +83,63 @@ export default function Header() {
               <Bell className="w-5 h-5" />
             </Button>
 
-            {/* User Menu */}
-            <div className="relative">
-              <Button variant="ghost" size="sm" className="flex items-center space-x-2" data-testid="button-user-menu">
-                <img
-                  src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32"
-                  alt="User Avatar"
-                  className="w-8 h-8 rounded-full"
-                />
-                <ChevronDown className="w-4 h-4" />
-              </Button>
-            </div>
+            {/* Authentication Section */}
+            {!isLoading && (
+              <>
+                {user ? (
+                  /* User Menu when authenticated */
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="flex items-center space-x-2" data-testid="button-user-menu">
+                        <img
+                          src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`}
+                          alt="User Avatar"
+                          className="w-8 h-8 rounded-full"
+                        />
+                        <ChevronDown className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                      <div className="flex items-center justify-start gap-2 p-2">
+                        <div className="flex flex-col space-y-1 leading-none">
+                          <p className="font-medium">{user.username}</p>
+                          <p className="w-[200px] truncate text-sm text-muted-foreground">
+                            {user.email}
+                          </p>
+                        </div>
+                      </div>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <Link href="/profile">
+                          <User className="mr-2 h-4 w-4" />
+                          <span>Profile</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/my-list">
+                          <span>My List</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleSignOut} className="text-red-600">
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Sign out</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
+                  /* Auth buttons when not authenticated */
+                  <div className="flex items-center space-x-2">
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link href="/signin">Sign In</Link>
+                    </Button>
+                    <Button size="sm" asChild>
+                      <Link href="/signup">Sign Up</Link>
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
 
             {/* Mobile Menu Button */}
             <Button

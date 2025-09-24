@@ -9,7 +9,7 @@ export default function Footer() {
           <div>
             <div className="flex items-center space-x-2 mb-4">
               <Film className="text-primary text-xl" />
-              <h3 className="text-xl font-bold">CineStream</h3>
+              <h3 className="text-xl font-bold">Northflix</h3>
             </div>
             <p className="text-muted-foreground">
               Your ultimate destination for streaming and downloading the latest movies in high quality.
@@ -109,7 +109,7 @@ export default function Footer() {
         </div>
         
         <div className="border-t border-border mt-8 pt-8 text-center text-muted-foreground">
-          <p>&copy; 2024 CineStream. All rights reserved.</p>
+          <p>&copy; 2024 Northflix. All rights reserved.</p>
         </div>
       </div>
     </footer>

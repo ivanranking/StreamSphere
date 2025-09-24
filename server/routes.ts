@@ -4,7 +4,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
-import { insertMovieSchema, searchMoviesSchema } from "@shared/schema";
+import { insertMovieSchema, searchMoviesSchema, loginSchema, registerSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -212,6 +212,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(500).json({ message: "Failed to download file" });
       }
     });
+  });
+
+  // User authentication routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const validatedData = registerSchema.parse(req.body);
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByUsername(validatedData.username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+
+      const existingEmail = await storage.getUserByEmail(validatedData.email);
+      if (existingEmail) {
+        return res.status(400).json({ message: "Email already exists" });
+      }
+
+      const user = await storage.createUser({
+        username: validatedData.username,
+        email: validatedData.email,
+        password: validatedData.password,
+      });
+
+      // Return user without password
+      const { password, ...userWithoutPassword } = user;
+      res.status(201).json({
+        message: "User created successfully",
+        user: userWithoutPassword
+      });
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Invalid registration data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create user", error: error.message });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const validatedData = loginSchema.parse(req.body);
+
+      const user = await storage.getUserByUsername(validatedData.username);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const isValidPassword = await storage.verifyPassword(validatedData.password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Return user without password
+      const { password, ...userWithoutPassword } = user;
+      res.json({
+        message: "Login successful",
+        user: userWithoutPassword
+      });
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Invalid login data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to login", error: error.message });
+    }
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    try {
+      // In a real app, you'd get the user from a session/JWT token
+      // For now, we'll return a mock user or null
+      res.json({ user: null });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get current user" });
+    }
+  });
+
+  app.post("/api/auth/logout", async (req, res) => {
+    try {
+      // In a real app, you'd clear the session/JWT token
+      res.json({ message: "Logout successful" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to logout" });
+    }
   });
 
   // Serve uploaded files statically

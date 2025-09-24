@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import MovieCard from "@/components/movie-card";
 import type { Movie } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { Link } from "wouter";
 
 interface MovieGridProps {
   title: string;
@@ -23,6 +24,13 @@ export default function MovieGrid({
   className,
   ...props
 }: MovieGridProps) {
+  const getViewAllRoute = () => {
+    if (title.toLowerCase().includes("trending")) return "/movies";
+    if (title.toLowerCase().includes("action")) return "/movies";
+    if (title.toLowerCase().includes("recent")) return "/movies";
+    if (title.toLowerCase().includes("series")) return "/series";
+    return "/movies";
+  };
   if (isLoading) {
     return (
       <section className={cn("space-y-6", className)} {...props}>
@@ -68,9 +76,11 @@ export default function MovieGrid({
     <section className={cn("space-y-6", className)} {...props}>
       <div className="flex items-center justify-between">
         <h3 className="text-2xl font-bold">{title}</h3>
-        <Button variant="ghost" className="text-primary hover:text-primary/80">
-          View All
-          <ArrowRight className="w-4 h-4 ml-2" />
+        <Button variant="ghost" className="text-primary hover:text-primary/80" asChild>
+          <Link href={getViewAllRoute()}>
+            View All
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Link>
         </Button>
       </div>
       

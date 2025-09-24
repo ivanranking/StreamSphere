@@ -1,37 +1,42 @@
-import { type Movie, type InsertMovie, type SearchMoviesParams, movies } from "@shared/schema";
+import { type Movie, type InsertMovie, type SearchMoviesParams, type User, type InsertUser, movies, users } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { eq, ilike, and, desc } from "drizzle-orm";
+import bcrypt from "bcrypt";
 
 export interface IStorage {
-  // Movie operations
-  getMovie(id: string): Promise<Movie | undefined>;
-  getMovies(): Promise<Movie[]>;
-  searchMovies(params: SearchMoviesParams): Promise<Movie[]>;
-  getFeaturedMovie(): Promise<Movie | undefined>;
-  getTrendingMovies(): Promise<Movie[]>;
-  getMoviesByGenre(genre: string): Promise<Movie[]>;
-  getRecentMovies(limit?: number): Promise<Movie[]>;
-  createMovie(movie: InsertMovie): Promise<Movie>;
-  updateMovie(id: string, movie: Partial<InsertMovie>): Promise<Movie | undefined>;
-  deleteMovie(id: string): Promise<boolean>;
-  
-  // User operations (keeping existing)
-  getUser(id: string): Promise<any | undefined>;
-  getUserByUsername(username: string): Promise<any | undefined>;
-  createUser(user: any): Promise<any>;
+   // Movie operations
+   getMovie(id: string): Promise<Movie | undefined>;
+   getMovies(): Promise<Movie[]>;
+   searchMovies(params: SearchMoviesParams): Promise<Movie[]>;
+   getFeaturedMovie(): Promise<Movie | undefined>;
+   getTrendingMovies(): Promise<Movie[]>;
+   getMoviesByGenre(genre: string): Promise<Movie[]>;
+   getRecentMovies(limit?: number): Promise<Movie[]>;
+   createMovie(movie: InsertMovie): Promise<Movie>;
+   updateMovie(id: string, movie: Partial<InsertMovie>): Promise<Movie | undefined>;
+   deleteMovie(id: string): Promise<boolean>;
+
+   // User operations
+   getUser(id: string): Promise<User | undefined>;
+   getUserByUsername(username: string): Promise<User | undefined>;
+   getUserByEmail(email: string): Promise<User | undefined>;
+   createUser(user: InsertUser & { password: string }): Promise<User>;
+   updateUser(id: string, user: Partial<InsertUser>): Promise<User | undefined>;
+   deleteUser(id: string): Promise<boolean>;
+   verifyPassword(password: string, hashedPassword: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
-  private movies: Map<string, Movie>;
-  private users: Map<string, any>;
+   private movies: Map<string, Movie>;
+   private users: Map<string, User>;
 
-  constructor() {
-    this.movies = new Map();
-    this.users = new Map();
-    this.seedMovies();
-  }
+   constructor() {
+     this.movies = new Map();
+     this.users = new Map();
+     this.seedMovies();
+   }
 
   private seedMovies() {
     const sampleMovies: InsertMovie[] = [
@@ -224,22 +229,52 @@ export class MemStorage implements IStorage {
     return this.movies.delete(id);
   }
 
-  // Keep existing user methods
-  async getUser(id: string): Promise<any | undefined> {
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
   }
 
-  async getUserByUsername(username: string): Promise<any | undefined> {
+  async getUserByUsername(username: string): Promise<User | undefined> {
     return Array.from(this.users.values()).find(
       (user) => user.username === username,
     );
   }
 
-  async createUser(insertUser: any): Promise<any> {
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.email === email,
+    );
+  }
+
+  async createUser(insertUser: InsertUser & { password: string }): Promise<User> {
+    const hashedPassword = await bcrypt.hash(insertUser.password, 10);
     const id = randomUUID();
-    const user = { ...insertUser, id };
+    const user: User = {
+      ...insertUser,
+      id,
+      password: hashedPassword,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
     this.users.set(id, user);
     return user;
+  }
+
+  async updateUser(id: string, updateData: Partial<InsertUser>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+
+    const updatedUser = { ...user, ...updateData, updatedAt: new Date().toISOString() };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    return this.users.delete(id);
+  }
+
+  async verifyPassword(password: string, hashedPassword: string): Promise<boolean> {
+    return bcrypt.compare(password, hashedPassword);
   }
 }
 
@@ -319,24 +354,46 @@ export class PostgreSQLStorage implements IStorage {
     return result.length > 0;
   }
 
-  // Keep existing user methods for now (using in-memory)
-  private users: Map<string, any> = new Map();
-
-  async getUser(id: string): Promise<any | undefined> {
-    return this.users.get(id);
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
   }
 
-  async getUserByUsername(username: string): Promise<any | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.username, username)).limit(1);
+    return result[0];
   }
 
-  async createUser(insertUser: any): Promise<any> {
-    const id = randomUUID();
-    const user = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+    return result[0];
+  }
+
+  async createUser(insertUser: InsertUser & { password: string }): Promise<User> {
+    const hashedPassword = await bcrypt.hash(insertUser.password, 10);
+    const result = await this.db.insert(users).values({
+      ...insertUser,
+      password: hashedPassword,
+    }).returning();
+    return result[0];
+  }
+
+  async updateUser(id: string, updateData: Partial<InsertUser>): Promise<User | undefined> {
+    const result = await this.db.update(users).set({
+      ...updateData,
+      updatedAt: new Date().toISOString(),
+    }).where(eq(users.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    const result = await this.db.delete(users).where(eq(users.id, id));
+    return result.length > 0;
+  }
+
+  async verifyPassword(password: string, hashedPassword: string): Promise<boolean> {
+    return bcrypt.compare(password, hashedPassword);
   }
 }
 

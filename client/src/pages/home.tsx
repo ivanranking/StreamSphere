@@ -6,6 +6,7 @@ import MovieGrid from "@/components/movie-grid";
 import Footer from "@/components/footer";
 import VideoPlayer from "@/components/video-player";
 import { useFeaturedMovie, useTrendingMovies, useMoviesByGenre, useRecentMovies } from "@/hooks/use-movies";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Home() {
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
@@ -14,6 +15,7 @@ export default function Home() {
     genre: "",
     year: undefined as number | undefined,
   });
+  const { user } = useAuth();
 
   const { data: featuredMovie, isLoading: featuredLoading } = useFeaturedMovie();
   const { data: trendingMovies, isLoading: trendingLoading } = useTrendingMovies();
@@ -31,9 +33,20 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      
-      <HeroSection 
-        movie={featuredMovie} 
+
+      {/* Personalized welcome message for authenticated users */}
+      {user && (
+        <div className="bg-primary/10 border-b border-primary/20">
+          <div className="container mx-auto px-4 py-3">
+            <p className="text-sm text-muted-foreground">
+              Welcome back, <span className="font-semibold text-primary">{user.username}</span>! 👋
+            </p>
+          </div>
+        </div>
+      )}
+
+      <HeroSection
+        movie={featuredMovie}
         isLoading={featuredLoading}
         onPlayMovie={handlePlayMovie}
       />
