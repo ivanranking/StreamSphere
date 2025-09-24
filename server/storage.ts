@@ -1,5 +1,8 @@
-import { type Movie, type InsertMovie, type SearchMoviesParams } from "@shared/schema";
+import { type Movie, type InsertMovie, type SearchMoviesParams, movies } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { eq, ilike, and, desc } from "drizzle-orm";
 
 export interface IStorage {
   // Movie operations
@@ -240,4 +243,117 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class PostgreSQLStorage implements IStorage {
+  private db;
+
+  constructor() {
+    if (!process.env.DATABASE_URL) {
+      throw new Error("DATABASE_URL environment variable is required");
+    }
+    // Use postgres client with prepare: false for Supabase compatibility
+    const client = postgres(process.env.DATABASE_URL, { prepare: false });
+    this.db = drizzle(client);
+  }
+
+  async getMovie(id: string): Promise<Movie | undefined> {
+    const result = await this.db.select().from(movies).where(eq(movies.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getMovies(): Promise<Movie[]> {
+    return await this.db.select().from(movies);
+  }
+
+  async searchMovies(params: SearchMoviesParams): Promise<Movie[]> {
+    const conditions = [];
+    
+    if (params.title) {
+      conditions.push(ilike(movies.title, `%${params.title}%`));
+    }
+    if (params.genre) {
+      conditions.push(eq(movies.genre, params.genre));
+    }
+    if (params.year) {
+      conditions.push(eq(movies.year, params.year));
+    }
+    if (params.featured !== undefined) {
+      conditions.push(eq(movies.featured, params.featured));
+    }
+    if (params.trending !== undefined) {
+      conditions.push(eq(movies.trending, params.trending));
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    return await this.db.select().from(movies).where(whereClause);
+  }
+
+  async getFeaturedMovie(): Promise<Movie | undefined> {
+    const result = await this.db.select().from(movies).where(eq(movies.featured, true)).limit(1);
+    return result[0];
+  }
+
+  async getTrendingMovies(): Promise<Movie[]> {
+    return await this.db.select().from(movies).where(eq(movies.trending, true));
+  }
+
+  async getMoviesByGenre(genre: string): Promise<Movie[]> {
+    return await this.db.select().from(movies).where(eq(movies.genre, genre));
+  }
+
+  async getRecentMovies(limit: number = 10): Promise<Movie[]> {
+    return await this.db.select().from(movies).orderBy(desc(movies.year)).limit(limit);
+  }
+
+  async createMovie(insertMovie: InsertMovie): Promise<Movie> {
+    const result = await this.db.insert(movies).values(insertMovie).returning();
+    return result[0];
+  }
+
+  async updateMovie(id: string, updateData: Partial<InsertMovie>): Promise<Movie | undefined> {
+    const result = await this.db.update(movies).set(updateData).where(eq(movies.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteMovie(id: string): Promise<boolean> {
+    const result = await this.db.delete(movies).where(eq(movies.id, id));
+    return result.length > 0;
+  }
+
+  // Keep existing user methods for now (using in-memory)
+  private users: Map<string, any> = new Map();
+
+  async getUser(id: string): Promise<any | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<any | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: any): Promise<any> {
+    const id = randomUUID();
+    const user = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+}
+
+// Use PostgreSQL storage if DATABASE_URL is a valid URL, otherwise use in-memory
+function createStorage() {
+  try {
+    // Check if DATABASE_URL exists and looks like a valid PostgreSQL URL
+    if (process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('postgresql://')) {
+      return new PostgreSQLStorage();
+    } else {
+      console.log('Using in-memory storage. Set DATABASE_URL to a valid PostgreSQL connection string to use database storage.');
+      return new MemStorage();
+    }
+  } catch (error) {
+    console.error('Failed to connect to database, falling back to in-memory storage:', error instanceof Error ? error.message : error);
+    return new MemStorage();
+  }
+}
+
+export const storage = createStorage();
