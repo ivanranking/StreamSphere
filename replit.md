@@ -2,7 +2,7 @@
 
 ## Overview
 
-Northflix is a modern movie streaming and downloading platform built with a full-stack TypeScript architecture. The application provides users with the ability to browse, search, stream, and download movies with a Netflix-like interface. It features a comprehensive movie catalog with rich metadata, advanced search capabilities, and a responsive design optimized for various devices.
+cinema luo is a modern movie streaming and downloading platform built with a full-stack TypeScript architecture. The application provides users with the ability to browse, search, stream, and download movies with a Netflix-like interface. It features a comprehensive movie catalog with rich metadata, advanced search capabilities, and a responsive design optimized for various devices.
 
 The platform is designed as a complete entertainment solution, offering both streaming and download functionalities with a focus on user experience and performance.
 

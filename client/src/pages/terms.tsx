@@ -16,7 +16,7 @@ export default function Terms() {
           </Link>
           <h1 className="text-4xl font-bold text-foreground mb-2">Terms of Service</h1>
           <p className="text-muted-foreground">
-            Terms and conditions for using Northflix
+            Terms and conditions for using cinema luo
           </p>
         </div>
 
@@ -30,7 +30,7 @@ export default function Terms() {
             </CardHeader>
             <CardContent className="prose prose-gray dark:prose-invert max-w-none">
               <p>
-                These Terms of Service ("Terms") govern your use of Northflix and our services.
+                These Terms of Service ("Terms") govern your use of cinema luo and our services.
                 By accessing or using our platform, you agree to be bound by these Terms.
               </p>
             </CardContent>
@@ -45,7 +45,7 @@ export default function Terms() {
             </CardHeader>
             <CardContent className="prose prose-gray dark:prose-invert max-w-none">
               <p>
-                As a user of Northflix, you agree to:
+                As a user of cinema luo, you agree to:
               </p>
               <ul>
                 <li>Provide accurate and complete information when creating your account</li>
@@ -66,7 +66,7 @@ export default function Terms() {
             </CardHeader>
             <CardContent className="prose prose-gray dark:prose-invert max-w-none">
               <p>
-                Northflix provides access to a wide variety of digital content including movies,
+                cinema luo provides access to a wide variety of digital content including movies,
                 TV shows, and other media. Your access to this content is subject to:
               </p>
               <ul>
@@ -84,7 +84,7 @@ export default function Terms() {
             </CardHeader>
             <CardContent className="prose prose-gray dark:prose-invert max-w-none">
               <p>
-                Northflix offers various subscription plans with different features and pricing.
+                cinema luo offers various subscription plans with different features and pricing.
                 By subscribing to our service, you agree to:
               </p>
               <ul>
@@ -103,7 +103,7 @@ export default function Terms() {
             <CardContent className="prose prose-gray dark:prose-invert max-w-none">
               <p>
                 Your privacy is important to us. We collect and use your personal information
-                in accordance with our Privacy Policy. By using Northflix, you consent to:
+                in accordance with our Privacy Policy. By using cinema luo, you consent to:
               </p>
               <ul>
                 <li>Collection of usage data to improve our services</li>

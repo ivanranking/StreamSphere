@@ -16,7 +16,7 @@ export default function Privacy() {
           </Link>
           <h1 className="text-4xl font-bold text-foreground mb-2">Privacy Policy</h1>
           <p className="text-muted-foreground">
-            How Northflix protects and uses your information
+            How cinema luo protects and uses your information
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export default function Privacy() {
             </CardHeader>
             <CardContent className="prose prose-gray dark:prose-invert max-w-none">
               <p>
-                Northflix uses cookies and similar technologies to enhance your experience:
+                cinema luo uses cookies and similar technologies to enhance your experience:
               </p>
               <ul>
                 <li>Essential cookies for basic platform functionality</li>
@@ -166,7 +166,7 @@ export default function Privacy() {
             </CardHeader>
             <CardContent className="prose prose-gray dark:prose-invert max-w-none">
               <p>
-                Northflix operates globally and may transfer your data internationally.
+                cinema luo operates globally and may transfer your data internationally.
                 We ensure appropriate safeguards are in place for all international transfers
                 in compliance with applicable data protection laws.
               </p>

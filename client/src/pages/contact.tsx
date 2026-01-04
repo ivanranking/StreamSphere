@@ -19,7 +19,7 @@ export default function Contact() {
           </Link>
           <h1 className="text-4xl font-bold text-foreground mb-2">Contact Us</h1>
           <p className="text-muted-foreground">
-            Get in touch with the Northflix team
+            Get in touch with the cinema luo team
           </p>
         </div>
 

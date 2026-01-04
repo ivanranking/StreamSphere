@@ -46,7 +46,7 @@ export default function Help() {
                 User Guide
               </CardTitle>
               <CardDescription>
-                Learn how to use Northflix with our comprehensive guides.
+                Learn how to use cinema luo with our comprehensive guides.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -87,7 +87,7 @@ export default function Help() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
-                Quick answers to common questions about Northflix and your account.
+                Quick answers to common questions about cinema luo and your account.
               </p>
               <Button variant="outline" className="w-full">Browse FAQ</Button>
             </CardContent>

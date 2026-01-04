@@ -38,8 +38,8 @@ export default function Header() {
           {/* Logo and Navigation */}
           <div className="flex items-center space-x-8">
             <Link href="/" className="flex items-center space-x-2">
-              <Film className="text-primary text-2xl" />
-              <h1 className="text-2xl font-bold text-foreground">Northflix</h1>
+              <span className="text-primary text-2xl">🐘</span>
+              <h1 className="text-2xl font-bold text-foreground">cinema luo</h1>
             </Link>
             
             <nav className="hidden md:flex space-x-6">
